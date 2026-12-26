@@ -152,6 +152,9 @@ static void fa_edge(float ax, float ay, float bx, float by)
 static const uint8_t *fa_find(const fa_font *f, char ch)
 {
     for (unsigned i = 0; f->chars[i]; ++i) if (f->chars[i] == ch) return f->data + f->start[i];
+#ifdef FALA_CHECK
+    if (ch != ' ') { extern void fala_missing(char); fala_missing(ch); }
+#endif
     return 0;
 }
 static __attribute__((noinline)) void fa_shape(const uint8_t *g, float x, float base, float unit, uint16_t color)
@@ -232,10 +235,11 @@ static __attribute__((noinline)) void fa_icon(char icon, int x, int y, int size,
 /* "DARK MATTER" to "Dark matter"; a letter next to a digit stays as it is. */
 static __attribute__((unused)) void fa_nice(char *out, const char *in, unsigned size)
 {
-    unsigned n = 0;
+    unsigned n = 0, first = 1;
     for (; in[n] && n + 1U < size; ++n) {
         unsigned upper = in[n] >= 'A' && in[n] <= 'Z', digit = in[n + 1] >= '0' && in[n + 1] <= '9';
-        out[n] = (char)(upper && n && !digit ? in[n] + 32 : in[n]);
+        out[n] = (char)(upper && !first && !digit ? in[n] + 32 : in[n]);
+        if (upper || (in[n] >= 'a' && in[n] <= 'z')) first = 0;
     }
     while (n && out[n - 1] == ' ') --n;
     out[n] = 0;

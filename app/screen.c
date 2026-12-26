@@ -133,7 +133,8 @@ static void text(unsigned x, unsigned y, const char *s, unsigned scale, uint16_t
 enum { OVERVIEW, STEPS, FM_EDIT, FM_ENV, FM_LFO, TONE_EDIT, MIX, BLE, PROJECT, NAME, EFFECTS, SOURCE, ACTIONS, STEP_EDIT, RHYTHM, FM_QUICK, PRESET_BROWSER, ARP_EDIT, STARTUP, DRUM, FILES };
 enum { OCT_DOWN, OCT_UP, FX, SCL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PLAY, REC };
 #define BUTTON(b) (1U << (b))
-/* Timer Tom KITCHEN page (kitchen.inc); its page id is still DRUM. */
+/* Burnt Toast KITCHEN page (kitchen.inc); its page id is still DRUM. */
+#define KITCHEN_ONLY 1
 struct groove_view;
 #define DP_DX7(t) 0 /* Drum Peter has no synth editors: DX7, 303, PSG and pluck pages are compiled out. */
 static void dp_init(void);
@@ -144,7 +145,7 @@ static int dp_song_load(unsigned song);
 static void dp_menu_draw(void);
 static unsigned dp_item, dp_confirm, dp_delete; /* project menu entry, YES / NO asked, delete asked */
 static void dp_delete_draw(void);
-static void kt_leds(void); /* Timer Tom KITCHEN page lights (kitchen.inc) */
+static void kt_leds(void); /* Burnt Toast KITCHEN page lights (kitchen.inc) */
 static unsigned preset_lock; /* bank fixed when the browser comes from the project menu */
 static const uint16_t colors[8] = {FA_CORAL, FA_YELLOW, FA_ORANGE, FA_CREAM, FA_CORAL, FA_YELLOW, FA_ORANGE, FA_CREAM};
 static const uint8_t white_keys[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
@@ -267,7 +268,7 @@ struct draw_cache {
     uint32_t header_cache, title_cache, middle_cache, hint_cache, hold_cache, seq_cache;
     uint32_t foot_cache[4], row_cache[8], middle_shape, cell_cache[8][16], tile_cache[16];
     unsigned meter_cache[8];
-    uint32_t hlv[16]; /* Timer Tom KITCHEN page, see kitchen.inc */
+    uint32_t hlv[16]; /* Burnt Toast KITCHEN page, see kitchen.inc */
     uint8_t dp_state[12]; /* DRUM rows: playhead step and hit flash; [11] beat square */
 };
 static struct draw_cache saved_cache, band_cache, *cache = &saved_cache;
@@ -1064,7 +1065,7 @@ static __attribute__((noinline)) void effects_draw(void)
  *   OCT - / +            steady when there is another page of steps that way */
 static void leds(const struct groove_view *v, unsigned visible)
 {
-    if (visible == DRUM) { kt_leds(); return; } /* Timer Tom: hourglass on the keys */
+    if (KITCHEN_ONLY || visible == DRUM) { kt_leds(); return; } /* Burnt Toast: hourglass on the keys */
     uint32_t bits = 0;
     unsigned first = step_first(v), phase = dp_phase(v);
     unsigned slow = (frame_time / 500U) & 1U, fast = (frame_time / 62U) & 1U, two = (frame_time / 250U) & 1U;
@@ -1280,7 +1281,7 @@ static void draw_page_body(const struct fm1_ble_status *ble)
     if (visible == FILES) { if (!paint_rendering) leds(&frame_views[track], visible); dp_menu_draw(); return; }
     const struct groove_view *views = frame_views, *v = &views[track];
     if (!paint_rendering) leds(v, visible);
-    if (visible == DRUM) {
+    if (KITCHEN_ONLY || visible == DRUM) {
         dp_draw(views);
         return;
     }
@@ -1481,7 +1482,7 @@ static void draw_page_body(const struct fm1_ble_status *ble)
 static void draw_page(const struct fm1_ble_status *ble)
 {
     draw_page_body(ble);
-    if (boot_active || page == DRUM || (paint_rendering && paint_top >= 30)) return;
+    if (KITCHEN_ONLY || boot_active || page == DRUM || (paint_rendering && paint_top >= 30)) return;
     uint32_t since = 0;
     unsigned active = 1;
     if (glo_down && !glo_used) since = glo_ms;
@@ -1828,8 +1829,9 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         groove_edit_record(0, track, cursor);
         return 1;
     }
-    /* Timer Tom: the KITCHEN page (page id DRUM) owns every knob and button. */
-    if (page == DRUM) {
+    /* Burnt Toast: the KITCHEN page (page id DRUM) owns every knob and button.
+     * It is the only page, so the compiler leaves the FM1 Open editors out. */
+    if (KITCHEN_ONLY || page == DRUM) {
         kt_controls(controls, pressed, now);
         play_handled = 1;
         goto controls_done;
