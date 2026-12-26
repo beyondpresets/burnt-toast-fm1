@@ -4,15 +4,15 @@
 #include "version.h"
 #include "fm1_engine_control.h"
 #include <string.h>
+/* FALA 240 colours; pages without their own Fala layout use them too. */
 enum {
-    /* Drum Peter: two-tone monochrome LCD. Light green-grey ground, dark pixels. */
-    BACK = 0xc79b,   /* LCD ground  #c7f0d8 */
-    PANEL = 0xaeb7,  /* off cells   #aed4ba */
-    TEXT = 0x4287,   /* pixels      #43523d */
-    ACCENT = 0x4287,
-    DIM = 0x8531,    /* half tone   #87a68e */
-    GREEN = 0x4287,
-    AMBER = 0x4287
+    BACK = 0x3165,   /* ink    #2f2d28 */
+    PANEL = 0x5aca,  /* slate  #5e5b52 */
+    TEXT = 0xffdd,   /* cream  #fffcf0 */
+    ACCENT = 0xefcb, /* lime   #eefc57 */
+    DIM = 0xd6b8,    /* grey   #d9d5c6 */
+    GREEN = 0xefcb,
+    AMBER = 0xfeab   /* yellow #fcd757 */
 };
 /* Five columns per glyph, bit 0 at the top. Digits followed by uppercase. */
 static const uint8_t font[36][5] = {
@@ -125,6 +125,9 @@ static void text(unsigned x, unsigned y, const char *s, unsigned scale, uint16_t
         }
     }
 }
+#define FA_MARKING (!paint_rendering)
+#define FA_MARK paint_mark
+#include "fala/fala.h"
 /* Eight tracks stay visible on HOME. SEQ maps the sixteen white keys to one
  * quarter of the 64-step pattern. All drawing and edits run on app_control. */
 enum { OVERVIEW, STEPS, FM_EDIT, FM_ENV, FM_LFO, TONE_EDIT, MIX, BLE, PROJECT, NAME, EFFECTS, SOURCE, ACTIONS, STEP_EDIT, RHYTHM, FM_QUICK, PRESET_BROWSER, ARP_EDIT, STARTUP, DRUM, FILES };
@@ -142,9 +145,8 @@ static void dp_menu_draw(void);
 static unsigned dp_item, dp_confirm, dp_delete; /* project menu entry, YES / NO asked, delete asked */
 static void dp_delete_draw(void);
 static void kt_leds(void); /* Timer Tom KITCHEN page lights (kitchen.inc) */
-static void kt_glass(unsigned x, unsigned y, unsigned top, unsigned low, unsigned grain);
 static unsigned preset_lock; /* bank fixed when the browser comes from the project menu */
-static const uint16_t colors[8] = {0x4287, 0x4287, 0x4287, 0x4287, 0x4287, 0x4287, 0x4287, 0x4287}; /* Drum Peter: one ink */
+static const uint16_t colors[8] = {FA_CORAL, FA_YELLOW, FA_ORANGE, FA_CREAM, FA_CORAL, FA_YELLOW, FA_ORANGE, FA_CREAM};
 static const uint8_t white_keys[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
 /* FM1 EDIT key IDs 15,17,19,22,24,27,29,31,34,36 minus 14. */
 static const uint8_t edit_keys[10] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22};
@@ -1247,36 +1249,14 @@ static void (*const *volatile ble_keep_ref)(void);
 #endif
 static __attribute__((noinline, cold, minsize)) void boot_draw(void)
 {
-    /* Timer Tom boot: a classic phone standby screen. Signal bars on the left and
-     * battery bars on the right fill up while the sand runs down. No logos. */
-    if (cache->title_cache != 0) {
-        cache->title_cache = 0;
-        /* Antenna glyph and battery cap. */
-        paint_fill(10, 14, 2, 14, TEXT);
-        paint_fill(6, 14, 10, 2, TEXT);
-        paint_fill(8, 16, 2, 2, TEXT);
-        paint_fill(12, 16, 2, 2, TEXT);
-        frame(222, 14, 12, 16, TEXT);
-        paint_fill(225, 11, 6, 3, TEXT);
-        text(60, 44, "TIMER", 4, TEXT, BACK);
-        text(84, 78, "TOM", 4, TEXT, BACK);
-        text(72, 114, "4 KITCHEN TIMERS", 1, DIM, BACK);
-        text(96, 198, "MENU", 2, TEXT, BACK);
-        text((240 - 6 * (sizeof "TIMER TOM " TT_VERSION " / FM1 OPEN " FM1_RELEASE_VERSION - 1)) / 2, 226,
-             "TIMER TOM " TT_VERSION " / FM1 OPEN " FM1_RELEASE_VERSION, 1, DIM, BACK);
-    }
-    if (cache->middle_cache == boot_phase) return;
-    cache->middle_cache = boot_phase;
-    /* Four signal bars (left) and four battery bars (right), bottom up. */
-    unsigned bars = boot_phase / 2U;
-    for (unsigned i = 0; i < 4; ++i) {
-        unsigned y = 150 - i * 26, w = 6 + i * 4;
-        uint16_t color = i < bars ? TEXT : PANEL;
-        paint_fill(6, y, w, 18, color);
-        paint_fill(234 - w, y, w, 18, color);
-    }
-    /* The sand runs from the upper bulb into the lower one. */
-    kt_glass(111, 134, 8U - boot_phase, boot_phase, boot_phase & 1U);
+    /* The Fala start screen: octopus, app name, community, version. */
+    if (cache->title_cache == 0) return;
+    cache->title_cache = 0;
+    paint_fill(0, 0, 240, 240, FA_LIME);
+    fa_icon('o', 53, 8, 134, FA_INK);
+    fa_text(&fa_name, 34, 120, 172, "Burnt Toast", FA_INK, 1);
+    fa_text(&fa_label, 20, 120, 200, "Beyond Presets", FA_INK, 1);
+    fa_text(&fa_label, 18, 120, 226, TT_VERSION, FA_INK, 1);
 }
 static void draw_page_body(const struct fm1_ble_status *ble)
 {
@@ -1501,7 +1481,7 @@ static void draw_page_body(const struct fm1_ble_status *ble)
 static void draw_page(const struct fm1_ble_status *ble)
 {
     draw_page_body(ble);
-    if (boot_active || (paint_rendering && paint_top >= 30)) return;
+    if (boot_active || page == DRUM || (paint_rendering && paint_top >= 30)) return;
     uint32_t since = 0;
     unsigned active = 1;
     if (glo_down && !glo_used) since = glo_ms;
@@ -1604,6 +1584,9 @@ static void paint_flush(void)
         paint_top = band * PAINT_ROWS;
         paint_x = left;
         paint_end = left + width;
+        fa_target.px = paint_pixels;
+        fa_target.x0 = (int)paint_x; fa_target.x1 = (int)paint_end;
+        fa_target.y0 = (int)paint_top; fa_target.y1 = (int)(paint_top + PAINT_ROWS);
         memset(cache, 0xff, sizeof *cache);
         draw_page(&frame_ble);
         /* Rasterize directly into the tightly packed DMA rectangle. */
