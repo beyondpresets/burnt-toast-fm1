@@ -86,7 +86,7 @@ mostly by step, with almost no pitch wobble, so they stay calm in the background
 
 1. **Back up.** Export the projects, voices and samples you want to keep.
 2. **Open the installer** at <https://beyondpresets.github.io/burnt-toast-fm1/install/> in desktop **Chrome or Edge**.
-3. **Connect** the FM-1 with a USB data cable, press **START INSTALLER**, then **Connect device**, and allow MIDI / SysEx.
+3. **Connect** the FM-1 with a USB data cable, press **Start the installer**, then **Connect device**, and allow MIDI / SysEx.
 4. **From stock V15** the first time: click **Enable force flash and reconnect**.
 5. **Install** and keep the FM-1 connected until the installer says it is done.
 
