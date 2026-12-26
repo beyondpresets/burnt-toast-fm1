@@ -4,13 +4,13 @@
 
 **Four kitchen timers for the M-VAVE FM-1: set them on K1–K4, pick a dish icon, start one or all with PLAY. Every running timer adds one layer of soft ambient-techno percussion, every key starts its own melodic loop, and the key lights run like an hourglass.**
 
-[![build](https://github.com/orion-musica/timer-tom-FM-1/actions/workflows/build.yml/badge.svg)](https://github.com/orion-musica/timer-tom-FM-1/actions/workflows/build.yml)
+[![build](https://github.com/beyondpresets/burnt-toast-fm1/actions/workflows/build.yml/badge.svg)](https://github.com/beyondpresets/burnt-toast-fm1/actions/workflows/build.yml)
 ![license](https://img.shields.io/badge/license-GPL--3.0%20%2B%20SDK%20exception-2f2d28)
 ![device](https://img.shields.io/badge/device-M--VAVE%20FM--1-2f2d28)
 ![status](https://img.shields.io/badge/status-beta%200.2-fc7a57)
 
-[**Website & web installer**](https://orion-musica.github.io/timer-tom-FM-1/) ·
-[Manual](https://orion-musica.github.io/timer-tom-FM-1/manual/) ·
+[**Website & web installer**](https://beyondpresets.github.io/burnt-toast-fm1/) ·
+[Manual](https://beyondpresets.github.io/burnt-toast-fm1/manual/) ·
 [Controls](#controls) ·
 [Build](#building-from-source) ·
 [License](#license)
@@ -85,7 +85,7 @@ mostly by step, with almost no pitch wobble, so they stay calm in the background
 ## Installation
 
 1. **Back up.** Export the projects, voices and samples you want to keep.
-2. **Open the installer** at <https://orion-musica.github.io/timer-tom-FM-1/install/> in desktop **Chrome or Edge**.
+2. **Open the installer** at <https://beyondpresets.github.io/burnt-toast-fm1/install/> in desktop **Chrome or Edge**.
 3. **Connect** the FM-1 with a USB data cable, press **START INSTALLER**, then **Connect device**, and allow MIDI / SysEx.
 4. **From stock V15** the first time: click **Enable force flash and reconnect**.
 5. **Install** and keep the FM-1 connected until the installer says it is done.
@@ -114,7 +114,7 @@ Double-click `INSTALL-TIMER-TOM.bat`: it finds the toolchain, builds everything 
 
 ```powershell
 $env:FM1_PI32_TOOLCHAIN = 'C:\JL\pi32'
-$env:FM1_SOURCE_URL = 'https://github.com/orion-musica/timer-tom-FM-1/archive/refs/heads/main.zip'
+$env:FM1_SOURCE_URL = 'https://github.com/beyondpresets/burnt-toast-fm1/archive/refs/heads/main.zip'
 .\tools\Make-Site.ps1        # firmware + installer + site in docs\
 .\tools\Build-Web.ps1 -LocalPreview   # browser preview only
 ```
