@@ -1,4 +1,4 @@
-# Timer Tom: boot, set four timers, start, hold PLAY for all, let timer 1 ring, stop it, reset.
+# Burnt Toast: boot, set four timers, start, hold PLAY for all, let timer 1 ring, stop it, reset.
 startup 600
 shot boot
 wait 1500

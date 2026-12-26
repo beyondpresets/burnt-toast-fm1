@@ -1,5 +1,5 @@
 @echo off
-rem Timer Tom - one-click local build and install (Windows).
+rem Burnt Toast - one-click local build and install (Windows).
 rem Builds the firmware, then opens the web installer on http://localhost:8766
 setlocal
 cd /d "%~dp0"

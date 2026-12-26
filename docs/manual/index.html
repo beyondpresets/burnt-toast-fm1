@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Timer Tom manual</title>
-<meta name="description" content="Manual for Timer Tom, four kitchen timers for the M-VAVE FM-1.">
+<title>Burnt Toast manual</title>
+<meta name="description" content="Manual for Burnt Toast, four kitchen timers for the M-VAVE FM-1.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Asimovian&family=Hanken+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#c7f0d8;--panel:#b5e2c4;--line:#8fb49a;--ink:#43523d;--text:#2b3627;--dim:#4d5e48;--pixel:'Silkscreen',monospace;--mono:'IBM Plex Mono',ui-monospace,monospace}
+:root{--bg:#c7f0d8;--panel:#b5e2c4;--line:#8fb49a;--ink:#43523d;--text:#2b3627;--dim:#4d5e48;--pixel:var(--name);--mono:'IBM Plex Mono',ui-monospace,monospace}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--mono);font-size:16px;line-height:1.65}
@@ -42,12 +42,48 @@ figure{margin:16px 0;max-width:360px}
 figure img{display:block;width:100%;height:auto;image-rendering:pixelated;border:4px solid var(--ink)}
 figcaption{font-size:14px;color:var(--dim);margin-top:6px}
 footer{border-top:3px solid var(--ink);padding:24px;font-size:14px;color:var(--dim);text-align:center}
+/* ---- Fala: the Beyond Presets look, same colours and letters as the app's screen ---- */
+:root{--bg:#fffcf0;--panel:#fcd757;--line:#d9d5c6;--ink:#2f2d28;--text:#2f2d28;--dim:#5e5b52;--dark:#2f2d28;--glow:#eefc57;--off:#5e5b52;--lime:#eefc57;--coral:#fc7a57;--pixel:'Hanken Grotesk',system-ui,sans-serif;--px:var(--pixel);--mono:'Hanken Grotesk',system-ui,sans-serif;--name:'Asimovian','Hanken Grotesk',system-ui,sans-serif}
+body{font-size:17px;font-weight:500}
+h1,h2,.brand,.bar .name,nav .brand,.hero h1{font-family:var(--name);font-weight:400;letter-spacing:0}
+h1{line-height:1}h1 small{letter-spacing:0;font-size:1em;margin-top:0}
+h3,h4,.kicker,.px,th,.btn,kbd,figcaption b,.sym b,.mode b,.state{font-weight:700;letter-spacing:0}
+h3{font-size:18px}.kicker{font-size:15px}
+th{font-size:15px}td:first-child{font-size:15px}figcaption b{font-size:15px;display:block}
+nav,.bar,.bar nav{border-color:var(--ink)}
+header.hero,section.hero{background:var(--panel);border-bottom:0}
+a{text-underline-offset:3px}
+.btn{border-radius:14px;border-width:2px;font-size:16px;background:var(--bg)}
+.btn.primary{background:var(--ink);color:var(--glow);border-color:var(--ink)}.btn.primary:hover{background:#000;color:var(--glow)}
+.btn:hover{background:var(--glow)}
+.card,.mode,.sym,.recipe,.gal figure,.console,.warn,.lcd,.tablewrap,.note.box{border-radius:18px;border-width:2px}
+.card{background:#fff}.mode,.gal figure{background:#fff}.sym:nth-child(3n+1){background:var(--glow)}.sym:nth-child(3n+2){background:var(--panel)}
+.mode b{border-radius:9px;color:var(--glow)}
+.console{background:#fff;overflow:hidden}.console .left{border-width:2px}
+.lcd{background:var(--glow);font-weight:700;border-width:2px}
+.warn{background:var(--panel);border-style:solid;border-color:var(--ink)}
+.steps>li::before{border-radius:12px;border-width:2px;background:var(--ink);color:var(--glow);border-color:var(--ink);font-weight:700}
+.lcd .bars{display:none}.steps li{border-radius:18px;border-width:2px}.order li{border-radius:10px;border-width:2px}
+.checks .mark{border-radius:8px;font-weight:700}.checks .ok .mark{background:var(--ink);color:var(--glow)}
+kbd{border-radius:8px;border-width:2px;background:#fff;padding:2px 8px;font-size:14px}
+code{border-radius:6px;background:#f3eedb}
+figure img,.gal img,.shot img,.device img,.hero-boot img,.toc img{image-rendering:auto;border-radius:6%;border:0}
+.device{border-radius:28px;border:0}.keys span,.net span,.led{border-radius:4px;border-color:var(--ink)}
+.keys span.on,.net span.on{box-shadow:none}
+.panel{border-radius:22px;border:0;color:var(--bg)}
+.panel .bar button,.panel .tog{border-radius:10px;color:var(--bg);border-color:var(--bg);font-weight:700}
+.panel .bar button[aria-pressed="true"]{background:var(--glow);color:var(--ink);border-color:var(--glow)}
+.fn button,.blk button,.wht button{color:var(--bg);border-color:var(--ink);font-weight:700}
+.fn span,.device .note{color:var(--line)}.note{color:var(--dim)}.lcd{color:var(--ink)!important}.toc a,.box{border-radius:12px;border-width:2px}
+.faq details{border-bottom:2px solid var(--line)}
+table{font-size:16px}th,td{border-bottom:1px solid var(--line)}th{border-bottom:2px solid var(--ink)}
+@media (max-width:480px){h1{font-size:46px}}
 </style>
 </head>
 <body>
 <nav aria-label="Main">
   <div class="bar">
-    <a class="brand" href="../">TIMER TOM</a>
+    <a class="brand" href="../">Burnt Toast</a>
     <div class="links"><a href="../">Home</a><a href="../install/">Install</a><a href="#lights">Lights</a><a href="#help">Help</a></div>
   </div>
 </nav>
@@ -70,36 +106,36 @@ footer{border-top:3px solid var(--ink);padding:24px;font-size:14px;color:var(--d
 </aside>
 <main>
 <h1>Manual</h1>
-<p class="lead">Timer Tom 0.1 BETA for the M-VAVE FM-1. Built on FM1 Open V14.</p>
+<p class="lead">Burnt Toast 0.2 beta (formerly Timer Tom) for the M-VAVE FM-1. Built on FM1 Open V14.</p>
 <div class="box"><strong>Names used here.</strong> Buttons are written like <kbd>PLAY</kbd>. The seven encoders are <kbd>SELECT</kbd>, <kbd>ALGORITHM</kbd>, <kbd>PRESETS</kbd> and <kbd>K1</kbd>–<kbd>K4</kbd> (the four knobs under the screen). The keyboard has 16 white and 11 black keys.</div>
 
 <h2 id="start">1. First start</h2>
-<p>After the start screen (an hourglass runs while the engine starts; any key skips it) the KITCHEN page opens with four empty timers. Nothing is loaded from your projects: Timer Tom sets up its own three sounds every time it starts.</p>
+<p>After the start screen (any key skips it) the KITCHEN page opens with four empty timers. Nothing is loaded from your projects: Burnt Toast sets up its own three sounds every time it starts.</p>
 
 <h2 id="screen">2. The KITCHEN page</h2>
-<p>It is the only page and it never hides a timer. From the top:</p>
+<p>It is the only page and all four timers stay on it.</p>
 <ul>
-  <li><b>Header</b>: TIMER TOM, the loop sound, the mode (RHYTHM, TICK 1, TICK 2, SILENT), the running loop (<code>L13</code>) and the octave (when not 0) and a small hourglass of the timer that ends first.</li>
-  <li><b>Four rows</b>, one per timer: the dish icon, the time left in big digits (<code>MM:SS</code>, or <code>H:MM:SS</code> from one hour), then <code>K1 RUN</code> (knob and state: OFF, SET, RUN, PAUSE, READY!), the dish name and the time that was set. A bar under the digits empties like sand. The active timer is shown inverted.</li>
-  <li><b>Three hint lines</b>: which knobs do what, what <kbd>PLAY</kbd> will do now for the active timer, and the other buttons. Messages such as <code>TIMER 2 RUNS</code> appear inverted in the last line for a moment.</li>
+  <li><b>Four tiles</b>, one per timer: the dish, the timer's number and the time left in large digits. The tile is a tank that drains as the time runs out, and a small arrow shows that it is running.</li>
+  <li><b>Colours</b>: lime is the active timer, the one <kbd>PLAY</kbd> and <kbd>REC</kbd> act on; coral is any other timer that is set; grey is off. A ready timer says <code>DONE</code> and blinks between lime and coral.</li>
+  <li><b>The yellow bar</b>: after a press it covers the top of the screen for a moment and says what happened, for example <code>TIMER 2 RUNS</code>, <code>LOOP 13</code> or the sound you chose.</li>
 </ul>
 
 <h2 id="set">3. Setting a timer</h2>
-<p>Turn <kbd>K1</kbd>, <kbd>K2</kbd>, <kbd>K3</kbd> or <kbd>K4</kbd>. The timer becomes active and its time changes. The step grows with the time: 5 seconds up to 1 minute, 15 seconds up to 5 minutes, 30 seconds up to 15 minutes, 1 minute up to an hour, then 5 minutes. Turning fast speeds it up. The longest time is 4 hours. Turning back to <code>--:--</code> switches the timer off.</p>
+<p>Turn <kbd>K1</kbd>, <kbd>K2</kbd>, <kbd>K3</kbd> or <kbd>K4</kbd>. The timer becomes active and its time changes. The step grows with the time: 5 seconds up to 1 minute, 15 seconds up to 5 minutes, 30 seconds up to 15 minutes, 1 minute up to an hour, then 5 minutes. Turning fast speeds it up. The longest time is 4 hours. Turning back to <code>OFF</code> switches the timer off.</p>
 <p>A timer that runs, is paused or is ringing is only made active by the first click of its knob, so a quick touch never changes it. The next clicks change the time left (a running timer keeps running).</p>
 
 <h2 id="icons">4. Dish icons</h2>
-<p><kbd>PRESETS</kbd> changes the icon of the active timer: EGGS, PASTA, RICE, POTATO, SOUP, MEAT, FISH, PIZZA, CAKE, BREAD, VEG, TEA. The timers start as eggs, pasta, rice and meat.</p>
+<p><kbd>PRESETS</kbd> changes the dish of the active timer and shows it large for a moment: EGGS, PASTA, RICE, POTATO, SOUP, MEAT, FISH, PIZZA, CAKE, BREAD, VEG, TEA. The timers start as eggs, pasta, rice and meat.</p>
 
 <h2 id="run">5. Start, pause, all at once</h2>
-<p><kbd>PLAY</kbd> starts the active timer, or pauses it when it runs. Hold <kbd>PLAY</kbd>: a bar fills under the title and after 0.6 s every timer that is set or paused starts together. If none is waiting but some run, holding <kbd>PLAY</kbd> pauses all of them.</p>
+<p><kbd>PLAY</kbd> starts the active timer, or pauses it when it runs. Hold <kbd>PLAY</kbd>: a bar fills at the top, <code>HOLD FOR ALL</code>, and after 0.6 s every timer that is set or paused starts together. If none is waiting but some run, holding <kbd>PLAY</kbd> pauses all of them.</p>
 
 <h2 id="ready">6. When a timer is ready</h2>
-<p>It becomes the active timer, its row blinks, <code>TIMER 1 IS READY</code> appears, the keys flash and a short kalimba motif sounds every 2.4 seconds. Each timer has its own motif, so you can hear which dish is done. The chime stops after three minutes; the blinking goes on.</p>
+<p>It becomes the active timer, its tile blinks, <code>TIMER 1 IS READY</code> appears, the keys flash and a short kalimba motif sounds every 2.4 seconds. Each timer has its own motif, so you can hear which dish is done. The chime stops after three minutes; the blinking goes on.</p>
 <p>Press <kbd>PLAY</kbd> or turn that timer's knob to stop it. The timer goes back to the time it was set to, ready for the next batch. Hold <kbd>PLAY</kbd> to stop every alarm at once.</p>
 
 <h2 id="reset">7. Reset and clear</h2>
-<p><kbd>REC</kbd> puts the active timer back to its set time (paused). Press <kbd>REC</kbd> again to clear it to <code>--:--</code>.</p>
+<p><kbd>REC</kbd> puts the active timer back to its set time (paused). Press <kbd>REC</kbd> again to clear it to <code>OFF</code>.</p>
 
 <h2 id="keys">8. Key loops</h2>
 <p>Each of the 27 keys starts its own background loop: four bars, one long pad note per bar, each note held until the next. All loops stay in one gentle key (A minor / C major pentatonic, no half steps) and move mostly by step, so they never clash and do not pull your attention from the cooking. Another key switches the loop; the same key or <kbd>HOME</kbd> stops it. After four rounds (about 33 seconds) the loop moves on to the next key by itself, and on and on; the screen says <code>NEXT LOOP</code>. The key of the running loop blinks. <kbd>SELECT</kbd> chooses the sound: GLASS PAD, STRINGS, WARM PAD or CHOIR, all with a slow swell, a slow LFO on pitch and volume, a long tail and plenty of reverb. <kbd>OCT −</kbd> / <kbd>OCT +</kbd> transpose the loop by octaves.</p>
@@ -116,9 +152,9 @@ footer{border-top:3px solid var(--ink);padding:24px;font-size:14px;color:var(--d
 <p>The keys show an hourglass for the timer that ends first (the active one, if it runs). The 11 black keys are the upper bulb: they go out from the edges towards the middle as time passes. The 16 white keys are the lower bulb: they fill from the middle outwards. On every beat (RHYTHM) or every second (TICK) a grain falls: the middle black key flashes, then a middle white key. The key of the running loop blinks twice a second. <kbd>PLAY</kbd> lights for half of every second while timers run and blinks fast while one is ready. <kbd>REC</kbd> is lit when the active timer can be reset.</p>
 
 <h2 id="help">11. Troubleshooting</h2>
-<p><b>No sound.</b> Turn up MASTER. <b>No tick.</b> Turn <kbd>ALGORITHM</kbd>; the header shows the level. <b>Stuck notes.</b> <kbd>HOME</kbd> + <kbd>PLAY</kbd> stops every sound. <b>Back to stock.</b> Open the installer and choose Restore original V15.</p>
+<p><b>No sound.</b> Turn up MASTER. <b>No tick.</b> Turn <kbd>ALGORITHM</kbd>: the yellow bar names the mode. <b>Stuck notes.</b> <kbd>HOME</kbd> + <kbd>PLAY</kbd> stops every sound. <b>Back to stock.</b> Open the installer and choose Restore original V15.</p>
 </main>
 </div>
-<footer>Timer Tom by BULØKE · code written together with Claude · built on FM1 Open · GPL-3.0 with the FM1 SDK linking exception</footer>
+<footer>Burnt Toast by Orion-Musica, part of Beyond Presets · code written together with Claude · built on FM1 Open · GPL-3.0 with the FM1 SDK linking exception</footer>
 </body>
 </html>

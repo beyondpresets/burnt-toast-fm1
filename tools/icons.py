@@ -1,4 +1,4 @@
-"""Timer Tom: the 12 kitchen icons, 16x16, 1 bit. Usage: python3 tools/icons.py preview.png > icons.h
+"""Burnt Toast: the 12 kitchen icons, 16x16, 1 bit. Usage: python3 tools/icons.py preview.png > icons.h
 Prints the C table for app/kitchen.inc and saves a preview PNG."""
 import sys
 from PIL import Image

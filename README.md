@@ -1,13 +1,13 @@
 <div align="center">
 
-# Timer Tom
+# Burnt Toast
 
 **Four kitchen timers for the M-VAVE FM-1: set them on K1–K4, pick a dish icon, start one or all with PLAY. Every running timer adds one layer of soft ambient-techno percussion, every key starts its own melodic loop, and the key lights run like an hourglass.**
 
 [![build](https://github.com/orion-musica/timer-tom-FM-1/actions/workflows/build.yml/badge.svg)](https://github.com/orion-musica/timer-tom-FM-1/actions/workflows/build.yml)
-![license](https://img.shields.io/badge/license-GPL--3.0%20%2B%20SDK%20exception-43523d)
-![device](https://img.shields.io/badge/device-M--VAVE%20FM--1-43523d)
-![status](https://img.shields.io/badge/status-beta%200.1%2C%20tested%20on%20FM--1-43523d)
+![license](https://img.shields.io/badge/license-GPL--3.0%20%2B%20SDK%20exception-2f2d28)
+![device](https://img.shields.io/badge/device-M--VAVE%20FM--1-2f2d28)
+![status](https://img.shields.io/badge/status-beta%200.2-fc7a57)
 
 [**Website & web installer**](https://orion-musica.github.io/timer-tom-FM-1/) ·
 [Manual](https://orion-musica.github.io/timer-tom-FM-1/manual/) ·
@@ -15,28 +15,28 @@
 [Build](#building-from-source) ·
 [License](#license)
 
-<img src="docs/assets/running-leds.png" width="360" alt="Timer Tom KITCHEN page with three timers running and the hourglass on the key lights">
+<img src="docs/assets/running-leds.png" width="360" alt="Burnt Toast KITCHEN page with three timers running and the hourglass on the key lights">
 
 </div>
 
 ---
 
 > [!WARNING]
-> **Timer Tom 0.1 is a beta, tested on hardware.** It has passed testing on an original M-VAVE FM-1
-> (FCC ID: 2ARCP-FM1). Every build also passes host tests that run its real screen code and render its
-> sound. Back up your projects, voices and samples before installing.
+> **Burnt Toast 0.2 is a beta with a new name (formerly Timer Tom) and new screens.** Version 0.1 passed testing on an
+> original M-VAVE FM-1 (FCC ID: 2ARCP-FM1); 0.2 keeps its timers, loops and lights and draws every screen anew. Every build
+> passes host tests that run its real screen code and render its sound. Back up your projects, voices and samples before installing.
 > The web installer can always put the original V15 firmware back.
 
 ## What it is
 
 A kitchen multi-timer for cooking several dishes at once. All four timers stay on one screen with
-their dish icons, the time left and a bar that empties like sand. The bottom lines always say which
-knobs and buttons work. While the food cooks, every running timer plays one element of a soft, blurred ambient-techno
+their dish icons, the time left and a level that drains as it cooks, in the **Fala 240** screen style of
+Beyond Presets (large digits, five strong colours). A yellow bar confirms every press for a moment. While the food cooks, every running timer plays one element of a soft, blurred ambient-techno
 groove (timer 1 the kick, 2 an open hat, 3 a rim with dub echo, 4 a shaker), every key starts a calm, slow
 looped melodic background line that moves on to the next key by itself after a while, and the keyboard lights show an hourglass with a grain falling on every
 beat. Instead of the groove you can have a plain soft clock tick.
 
-The sequencer and sound engines are M-VAVE's FM1 Open library. Timer Tom changes the app layer only:
+The sequencer and sound engines are M-VAVE's FM1 Open library. Burnt Toast changes the app layer only:
 the KITCHEN page (`app/kitchen.inc`), the start screen and the hooks in `app/screen.c`.
 
 ## Controls
@@ -134,22 +134,22 @@ Test scripts are plain text; see the commands at the top of [`tools/host/harness
 
 | Path | Contents |
 |---|---|
-| `app/kitchen.inc` | **Timer Tom:** KITCHEN page, timers, icons, hourglass lights, tick, alarm, ambient sounds |
+| `app/kitchen.inc` | **Burnt Toast:** KITCHEN page, timers, icons, hourglass lights, tick, alarm, ambient sounds |
 | `app/screen.c` | Screen and panel code (start screen, hooks into the KITCHEN page) |
 | `app/`, `web/`, `third_party/` | FM1 Open application and browser engine sources |
 | `sdk/` | FM1 Open SDK: binary engine, build and packaging scripts |
 | `tools/host/` | Native host test harness and scripts (screenshots, LED states, WAV recordings) |
-| `tools/icons.py` | The 12 dish icons as ASCII art; prints the C table |
+| `app/fala/`, `tools/fala/` | The Fala 240 drawing code, its letters and the 12 dish icons (`make.sh` rebuilds them) |
 | `tools/Make-Site.ps1`, `tools/ci/` | Site build and cloud toolchain setup |
 | `docs/` | Website: landing page, installer page, manual |
 
 ## Credits
 
-- **Timer Tom** by BULØKE (orion-musica). Code written together with Claude.
-- Built on **[FM1 Open](https://github.com/m-vave/fm1_open)** by M-VAVE, via **3310** (DAW DANNY) and **Drum Peter**.
+- **Burnt Toast** by Orion-Musica, part of Beyond Presets. Code written together with Claude.
+- Built on **[FM1 Open](https://github.com/m-vave/fm1_open)** by M-VAVE, via **3310** and **Heavy Hands**.
 - Third-party components and their licenses: [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
-Not affiliated with M-VAVE. No phone maker's logo or name is used.
+Not affiliated with M-VAVE.
 
 ## License
 

@@ -2,7 +2,7 @@
  * Burnt Toast (formerly Timer Tom) - four kitchen timers for the M-VAVE FM-1.
  *
  * Included once by screen.c, after its drawing helpers and before
- * apply_controls(). It replaces the DRUM page of Drum Peter: the page id is
+ * apply_controls(). It replaces the DRUM page of Heavy Hands: the page id is
  * still DRUM inside screen.c, everything else here is the KITCHEN page.
  * Everything runs on the control task and uses only the public instrument API.
  *
@@ -612,7 +612,7 @@ static void dp_draw(const struct groove_view v[8])
     fa_text(&fa_label, 20, 120, 33, line, FA_INK, 1);
 }
 
-/* ---- Drum Peter hooks that screen.c still calls ---------------------------- */
+/* ---- Heavy Hands hooks that screen.c still calls ---------------------------- */
 static unsigned dp_phase(const struct groove_view *v) { (void)v; return 0; }
 static const char *dp_song_name(unsigned song) { (void)song; return 0; }
 static int dp_song_load(unsigned song) { (void)song; return GROOVE_PROJECT_EMPTY; }

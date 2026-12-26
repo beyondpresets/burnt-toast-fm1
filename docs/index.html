@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Timer Tom: four kitchen timers for the M-VAVE FM-1</title>
-<meta name="description" content="Timer Tom turns the M-VAVE FM-1 into four kitchen timers with dish icons, hourglass key lights, a soft tick and ambient sounds on the keys. Free and open source.">
+<title>Burnt Toast: four kitchen timers for the M-VAVE FM-1</title>
+<meta name="description" content="Burnt Toast turns the M-VAVE FM-1 into four kitchen timers with dish icons, hourglass key lights, a soft tick and ambient sounds on the keys. Free and open source.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Asimovian&family=Hanken+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#c7f0d8;--panel:#b5e2c4;--line:#8fb49a;--ink:#43523d;--text:#2b3627;--dim:#4d5e48;--dark:#141a13;--glow:#d9ffe4;--off:#2a3627;--pixel:'Silkscreen',monospace;--mono:'IBM Plex Mono',ui-monospace,monospace}
+:root{--bg:#c7f0d8;--panel:#b5e2c4;--line:#8fb49a;--ink:#43523d;--text:#2b3627;--dim:#4d5e48;--dark:#141a13;--glow:#d9ffe4;--off:#2a3627;--pixel:var(--name);--mono:'IBM Plex Mono',ui-monospace,monospace}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--mono);font-size:16px;line-height:1.6}
@@ -37,7 +37,7 @@ h1 small{display:block;font-size:.42em;letter-spacing:3px;margin-top:10px}
 .device img{display:block;width:100%;height:auto;image-rendering:pixelated;border:6px solid #0b0f0a}
 .keys{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin-top:14px}
 .keys span{height:22px;background:var(--off);border:1px solid #0b0f0a}
-.keys span.on{background:var(--glow);box-shadow:0 0 10px rgba(159,255,176,.65)}
+.keys span.on{background:var(--glow);box-shadow:0 0 10px transparent}
 .note{font-size:13px;color:#9fc7ab;margin:10px 0 0;font-family:var(--mono)}
 h2{font-family:var(--pixel);font-size:28px;margin:0 0 14px;letter-spacing:1px}
 h3{font-family:var(--pixel);font-size:16px;margin:0 0 6px;letter-spacing:1px}
@@ -67,8 +67,8 @@ th{font-family:var(--pixel);font-weight:400;font-size:13px;letter-spacing:1px;bo
 @keyframes head{0%{background:var(--off)}6%{background:var(--glow)}}
 @media (prefers-reduced-motion:reduce){.led{animation:none!important}.led.a,.led.play,.led.rec,.led.save,.led.dbl,.led.roll,.led.head,.led.two{background:var(--glow)}}
 .steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.steps li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start}
-.steps li::before{content:counter(s);font-family:var(--pixel);font-size:22px;border:3px solid var(--ink);text-align:center;line-height:44px;height:50px}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start}
+.steps>li::before{content:counter(s);font-family:var(--pixel);font-size:22px;border:3px solid var(--ink);text-align:center;line-height:44px;height:50px}
 .steps p{margin:4px 0 0}
 .warn{border:3px solid var(--ink);background:var(--panel);padding:14px 18px;font-size:15px;max-width:780px}
 footer{padding:32px 0 56px;font-size:14px;color:var(--dim)}
@@ -92,12 +92,48 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .panel .lcd{font-family:var(--pixel);font-size:14px;color:#c7f0d8;margin:14px 0 0;min-height:22px}
 @media (max-width:860px){.fns{grid-template-columns:repeat(4,minmax(0,1fr))}.blk button,.wht button{font-size:0}.blk,.wht{gap:3px}}
 @media (max-width:860px){.hero .wrap,.grid3,.grid2,.shots{grid-template-columns:minmax(0,1fr)}}
+/* ---- Fala: the Beyond Presets look, same colours and letters as the app's screen ---- */
+:root{--bg:#fffcf0;--panel:#fcd757;--line:#d9d5c6;--ink:#2f2d28;--text:#2f2d28;--dim:#5e5b52;--dark:#2f2d28;--glow:#eefc57;--off:#5e5b52;--lime:#eefc57;--coral:#fc7a57;--pixel:'Hanken Grotesk',system-ui,sans-serif;--px:var(--pixel);--mono:'Hanken Grotesk',system-ui,sans-serif;--name:'Asimovian','Hanken Grotesk',system-ui,sans-serif}
+body{font-size:17px;font-weight:500}
+h1,h2,.brand,.bar .name,nav .brand,.hero h1{font-family:var(--name);font-weight:400;letter-spacing:0}
+h1{line-height:1}h1 small{letter-spacing:0;font-size:1em;margin-top:0}
+h3,h4,.kicker,.px,th,.btn,kbd,figcaption b,.sym b,.mode b,.state{font-weight:700;letter-spacing:0}
+h3{font-size:18px}.kicker{font-size:15px}
+th{font-size:15px}td:first-child{font-size:15px}figcaption b{font-size:15px;display:block}
+nav,.bar,.bar nav{border-color:var(--ink)}
+header.hero,section.hero{background:var(--panel);border-bottom:0}
+a{text-underline-offset:3px}
+.btn{border-radius:14px;border-width:2px;font-size:16px;background:var(--bg)}
+.btn.primary{background:var(--ink);color:var(--glow);border-color:var(--ink)}.btn.primary:hover{background:#000;color:var(--glow)}
+.btn:hover{background:var(--glow)}
+.card,.mode,.sym,.recipe,.gal figure,.console,.warn,.lcd,.tablewrap,.note.box{border-radius:18px;border-width:2px}
+.card{background:#fff}.mode,.gal figure{background:#fff}.sym:nth-child(3n+1){background:var(--glow)}.sym:nth-child(3n+2){background:var(--panel)}
+.mode b{border-radius:9px;color:var(--glow)}
+.console{background:#fff;overflow:hidden}.console .left{border-width:2px}
+.lcd{background:var(--glow);font-weight:700;border-width:2px}
+.warn{background:var(--panel);border-style:solid;border-color:var(--ink)}
+.steps>li::before{border-radius:12px;border-width:2px;background:var(--ink);color:var(--glow);border-color:var(--ink);font-weight:700}
+.lcd .bars{display:none}.steps li{border-radius:18px;border-width:2px}.order li{border-radius:10px;border-width:2px}
+.checks .mark{border-radius:8px;font-weight:700}.checks .ok .mark{background:var(--ink);color:var(--glow)}
+kbd{border-radius:8px;border-width:2px;background:#fff;padding:2px 8px;font-size:14px}
+code{border-radius:6px;background:#f3eedb}
+figure img,.gal img,.shot img,.device img,.hero-boot img,.toc img{image-rendering:auto;border-radius:6%;border:0}
+.device{border-radius:28px;border:0}.keys span,.net span,.led{border-radius:4px;border-color:var(--ink)}
+.keys span.on,.net span.on{box-shadow:none}
+.panel{border-radius:22px;border:0;color:var(--bg)}
+.panel .bar button,.panel .tog{border-radius:10px;color:var(--bg);border-color:var(--bg);font-weight:700}
+.panel .bar button[aria-pressed="true"]{background:var(--glow);color:var(--ink);border-color:var(--glow)}
+.fn button,.blk button,.wht button{color:var(--bg);border-color:var(--ink);font-weight:700}
+.fn span,.device .note{color:var(--line)}.note{color:var(--dim)}.lcd{color:var(--ink)!important}.panel .lcd{padding:8px 16px}.toc a,.box{border-radius:12px;border-width:2px}
+.faq details{border-bottom:2px solid var(--line)}
+table{font-size:16px}th,td{border-bottom:1px solid var(--line)}th{border-bottom:2px solid var(--ink)}
+@media (max-width:480px){h1{font-size:46px}}
 </style>
 </head>
 <body>
 <nav aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="./">TIMER TOM</a>
+    <a class="brand" href="./">Burnt Toast</a>
     <div class="links">
       <a href="#features">Features</a><a href="#screens">Screens</a><a href="#controls">Controls</a><a href="#lights">Lights</a><a href="#install">Install</a><a href="manual/">Manual</a><a id="gh" href="https://github.com/orion-musica/timer-tom-FM-1">GitHub</a>
     </div>
@@ -107,17 +143,17 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <header class="hero">
   <div class="wrap">
     <div>
-      <p class="kicker">FIRMWARE · M-VAVE FM-1 · BETA 0.1 · TESTED ON HARDWARE</p>
-      <h1>TIMER<small>TOM</small></h1>
+      <p class="kicker">FIRMWARE · M-VAVE FM-1 · BETA 0.2 · FORMERLY TIMER TOM</p>
+      <h1>Burnt<small>Toast</small></h1>
       <p class="lead">Four kitchen timers for the FM-1. Turn a knob to set a time, pick a dish icon, press PLAY. While the food cooks, every running timer adds one layer of a soft ambient-techno groove, every key starts its own slowly breathing melodic loop, and the key lights run like an hourglass.</p>
       <div class="actions">
         <a class="btn primary" href="install/">INSTALL ›</a>
         <a class="btn" href="manual/">MANUAL</a>
-        <a class="btn" href="downloads/timer-tom.fwsc" download>TIMER-TOM.FWSC</a>
+        <a class="btn" href="downloads/timer-tom.fwsc" download>FIRMWARE FILE</a>
       </div>
     </div>
-    <div class="device" aria-label="The Timer Tom KITCHEN page with the panel lights under it">
-      <img src="assets/running-leds.png" width="480" height="540" alt="Timer Tom KITCHEN page: eggs 00:16, soup 01:26, timer 3 off, meat 46:56 selected; under it the keyboard lights show the hourglass">
+    <div class="device" aria-label="The Burnt Toast KITCHEN page with the panel lights under it">
+      <img src="assets/running-leds.png" width="480" height="540" alt="Burnt Toast KITCHEN page: four tiles, eggs 0:16, soup 1:26, timer 3 off, meat 46:56 selected in lime; under it the keyboard lights show the hourglass">
       <p class="note">Real screen and lights, rendered by the firmware's own code in the host test. Top light row: buttons; bottom row: the 27 keys.</p>
     </div>
   </div>
@@ -127,7 +163,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section id="features">
   <div class="wrap">
     <h2>What's inside</h2>
-    <p class="sub">One page, always on screen: all four timers, their dishes, what is left and which knobs and buttons do what right now.</p>
+    <p class="sub">One page, always on screen: four big tiles with the dish, the time left and a level that drains as it cooks.</p>
     <div class="grid3">
       <div class="card"><h3>Four timers</h3><p><kbd>K1</kbd>–<kbd>K4</kbd> set timers 1–4, up to 4 hours. Steps grow with the time: 5 s, 15 s, 30 s, 1 min, 5 min.</p></div>
       <div class="card"><h3>Twelve dishes</h3><p><kbd>PRESETS</kbd> picks the icon of the active timer: eggs, pasta, rice, potato, soup, meat, fish, pizza, cake, bread, veg, tea.</p></div>
@@ -135,9 +171,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <div class="card"><h3>Hourglass lights</h3><p>Black keys are the upper bulb, white keys the lower one. Every second a grain falls from the middle black key to the middle white key.</p></div>
       <div class="card"><h3>One drum per timer</h3><p>Start timer 1 and a soft kick plays; timer 2 adds an open hat, 3 a rim with dub echo, 4 a shaker. Blurred with reverb, 118 BPM. Or a plain soft tick, on <kbd>ALGORITHM</kbd>.</p></div>
       <div class="card"><h3>27 calm key loops</h3><p>Every key starts its own slow four-bar loop of long pad notes, all in one gentle key; the same key or <kbd>HOME</kbd> stops it. After about half a minute it moves on to the next key by itself.</p></div>
-      <div class="card"><h3>Gentle alarm</h3><p>A ready timer chimes a short kalimba motif of its own, so you can hear which dish is done. Its row blinks.</p></div>
-      <div class="card"><h3>Hints on screen</h3><p>The three bottom lines always say which knobs and buttons work and what PLAY will do next.</p></div>
-      <div class="card"><h3>Phone-style screen</h3><p>The two-tone LCD look of DAW DANNY and DRUM PETER. No logos.</p></div>
+      <div class="card"><h3>Gentle alarm</h3><p>A ready timer chimes a short kalimba motif of its own, so you can hear which dish is done. Its tile blinks and says DONE.</p></div>
+      <div class="card"><h3>Says what it did</h3><p>A yellow bar confirms every press for a moment: “All timers run”, “Timer 1 is ready”, “Loop 13”. Then it is gone.</p></div>
+      <div class="card"><h3>Read it from the hob</h3><p>The Beyond Presets look: large digits, five strong colours. Coral is cooking, lime is the active timer, grey is off.</p></div>
     </div>
   </div>
 </section>
@@ -147,14 +183,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <h2>Screens</h2>
     <p class="sub">Every picture is rendered by the firmware's own screen code in the host test.</p>
     <div class="shots">
-      <figure><img src="assets/boot.png" width="480" height="480" loading="lazy" alt="Start screen: TIMER TOM, an hourglass, signal and battery bars"><figcaption><b>START</b> The sand runs while the engine starts.</figcaption></figure>
+      <figure><img src="assets/boot.png" width="480" height="480" loading="lazy" alt="Start screen: the Beyond Presets octopus, Burnt Toast, 0.2 beta"><figcaption><b>START</b> The octopus, while the engine starts.</figcaption></figure>
       <figure><img src="assets/kitchen-empty.png" width="480" height="480" loading="lazy" alt="Four empty timers"><figcaption><b>KITCHEN</b> Four timers, nothing set yet.</figcaption></figure>
-      <figure><img src="assets/icon-set.png" width="480" height="480" loading="lazy" alt="Timer 2 set to 1:30 with the soup icon"><figcaption><b>SET</b> K2 to 1:30, PRESETS to the soup pot.</figcaption></figure>
-      <figure><img src="assets/hold-play.png" width="480" height="480" loading="lazy" alt="The bar under the title fills while PLAY is held"><figcaption><b>HOLD PLAY</b> The bar fills; at the end all timers start.</figcaption></figure>
-      <figure><img src="assets/running.png" width="480" height="480" loading="lazy" alt="Three timers running"><figcaption><b>RUNNING</b> Bars empty like sand; the header hourglass follows the first timer to end.</figcaption></figure>
-      <figure><img src="assets/ready.png" width="480" height="480" loading="lazy" alt="Timer 1 ready, its row blinks"><figcaption><b>READY</b> The row blinks and chimes until PLAY or its knob.</figcaption></figure>
+      <figure><img src="assets/icon-set.png" width="480" height="480" loading="lazy" alt="A large soup pot card over the four tiles"><figcaption><b>SET</b> K2 to 1:30, then PRESETS to the soup pot: the new dish shows large.</figcaption></figure>
+      <figure><img src="assets/hold-play.png" width="480" height="480" loading="lazy" alt="The bar at the top, Hold for all, fills while PLAY is held"><figcaption><b>HOLD PLAY</b> The bar fills; at the end all timers start.</figcaption></figure>
+      <figure><img src="assets/running.png" width="480" height="480" loading="lazy" alt="Three timers running"><figcaption><b>RUNNING</b> Every tile drains as its time runs out; a small arrow means it is running.</figcaption></figure>
+      <figure><img src="assets/ready.png" width="480" height="480" loading="lazy" alt="Timer 1 is ready: its tile says Done"><figcaption><b>READY</b> The tile blinks and chimes until PLAY or its knob.</figcaption></figure>
     </div>
-    <p style="margin-top:24px"><img src="assets/icons.png" alt="The twelve dish icons" style="max-width:100%;image-rendering:pixelated;border:4px solid var(--ink)"></p>
+    <p style="margin-top:24px"><img src="assets/icons.svg" width="972" height="332" alt="The twelve dish icons: eggs, pasta, rice, potato, soup, meat, fish, pizza, cake, bread, veg, tea" style="max-width:100%;height:auto"></p>
   </div>
 </section>
 
@@ -203,7 +239,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <li><div><h3>Back up</h3><p>Export the projects, voices and samples you want to keep.</p></div></li>
       <li><div><h3>Connect</h3><p>Switch the FM-1 on and plug it straight into the computer with a USB data cable.</p></div></li>
       <li><div><h3>Install</h3><p>Open the <a href="install/">installer page</a>, press START and follow it. Coming from stock V15, enable force flash once.</p></div></li>
-      <li><div><h3>Cook</h3><p>The FM-1 restarts into Timer Tom. Turn <kbd>K1</kbd>, press <kbd>PLAY</kbd>.</p></div></li>
+      <li><div><h3>Cook</h3><p>The FM-1 restarts into Burnt Toast. Turn <kbd>K1</kbd>, press <kbd>PLAY</kbd>.</p></div></li>
     </ol>
     <p style="margin-top:24px"><a class="btn primary" href="install/">OPEN THE INSTALLER ›</a></p>
   </div>
@@ -212,7 +248,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section id="limits">
   <div class="wrap">
     <h2>Good to know</h2>
-    <div class="warn"><strong>BETA 0.1 · tested on hardware.</strong> Timer Tom has passed testing on an original M-VAVE FM-1 (FCC ID: 2ARCP-FM1). Every build also passes host tests that run its real screen code and render its sound. It is still a beta: back up before you install.</div>
+    <div class="warn"><strong>BETA 0.2 · new screens.</strong> Version 0.1 (then called Timer Tom) passed testing on an original M-VAVE FM-1 (FCC ID: 2ARCP-FM1). 0.2 keeps the same timers, loops and lights and draws every screen anew. It passes host tests that run the real screen code and render its sound. It is a beta: back up before you install.</div>
     <div class="grid2" style="margin-top:18px">
       <div class="card"><h3>Timers live in memory</h3><p>Timers are not saved. Switching off the FM-1 clears them, like any kitchen timer without batteries.</p></div>
       <div class="card"><h3>Sound engine</h3><p>Loops and the alarm are DX7 voices of M-VAVE's FM1 Open V14 library, played by its own sequencer; the groove is one track of its 808 with a drum lane per timer, the tick its rimshot. Tracks 5–8 are off.</p></div>
@@ -225,8 +261,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <footer>
   <div class="wrap">
-    <span>Timer Tom by BULØKE · code written together with Claude · built on FM1 Open</span>
-    <span>GPL-3.0 with the FM1 SDK linking exception · not affiliated with M-VAVE · no phone maker's logo or name is used</span>
+    <span>Burnt Toast by Orion-Musica, part of Beyond Presets · code written together with Claude · built on FM1 Open</span>
+    <span>GPL-3.0 with the FM1 SDK linking exception · not affiliated with M-VAVE</span>
   </div>
 </footer>
 </body>
