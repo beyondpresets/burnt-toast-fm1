@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception
- * Timer Tom host test harness (from Drum Peter).
+ * Burnt Toast host test harness (from Heavy Hands).
  *
  * Links the real app and screen code with the browser simulator platform
  * (web/engine/Simulator.c) as a native program, then plays a script of panel
@@ -36,6 +36,9 @@ int sim_select(unsigned track, unsigned source);
 unsigned groove_track_role(unsigned track);
 
 static unsigned elapsed;
+/* A letter that is not in app/fala/fala_font.h: add it in tools/fala/make.sh. */
+void fala_missing(char ch);
+void fala_missing(char ch) { fprintf(stderr, "fala: no glyph for '%c'\n", ch); }
 extern unsigned long sim_pixels_sent;
 static void run(unsigned ms)
 {

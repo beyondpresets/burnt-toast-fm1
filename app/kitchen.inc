@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception
- * Timer Tom - four kitchen timers for the M-VAVE FM-1 (two-tone LCD edition).
+ * Burnt Toast (formerly Timer Tom) - four kitchen timers for the M-VAVE FM-1.
  *
  * Included once by screen.c, after its drawing helpers and before
- * apply_controls(). It replaces the DRUM page of Drum Peter: the page id is
+ * apply_controls(). It replaces the DRUM page of Heavy Hands: the page id is
  * still DRUM inside screen.c, everything else here is the KITCHEN page.
  * Everything runs on the control task and uses only the public instrument API.
  *
@@ -38,22 +38,7 @@ enum { KT_SILENT, KT_TICK1, KT_TICK2, KT_RHYTHM, KT_MODES, KT_TEMPO = 118 };
 enum { KT_C_HEAD, KT_C_ROW, KT_C_LINE = KT_C_ROW + KT_TIMERS, KT_C_COUNT = KT_C_LINE + 3 };
 _Static_assert(KT_C_COUNT < 16, "KITCHEN page cache slots");
 
-/* 16 x 16 icons, bit 15 is the left pixel; drawn twice the size.
- * Generated from ASCII art by tools/icons.py. */
-static const uint16_t kt_icons[KT_ICONS][16] = {
-    {0x0000, 0x03c0, 0x07e0, 0x0e70, 0x0df0, 0x1bf8, 0x1ff8, 0x3ffc, 0x3ffc, 0x3ffc, 0x3ffc, 0x3ffc, 0x1ff8, 0x0ff0, 0x07e0, 0x0000}, /* EGGS */
-    {0x0015, 0x0015, 0x001f, 0x000e, 0x0010, 0x2a20, 0x5540, 0xaaa8, 0xffff, 0xffff, 0x7ffe, 0x3ffc, 0x1ff8, 0x0ff0, 0x03c0, 0x0000}, /* PASTA */
-    {0x0000, 0x0420, 0x0840, 0x0420, 0x0840, 0x0000, 0x07e0, 0x15a8, 0x2d6c, 0xffff, 0xffff, 0x7ffe, 0x3ffc, 0x1ff8, 0x07e0, 0x0ff0}, /* RICE */
-    {0x0000, 0x0000, 0x07e0, 0x1ff8, 0x3dfc, 0x7ffe, 0x7ef6, 0xffff, 0xffff, 0x77fe, 0x7fde, 0x3ffc, 0x1ff0, 0x0000, 0x0000, 0x0000}, /* POTATO */
-    {0x0888, 0x1110, 0x0888, 0x1110, 0x0000, 0x7ffe, 0x0000, 0x3ffc, 0xffff, 0xbffd, 0x3ffc, 0x3ffc, 0x3ffc, 0x3ffc, 0x1ff8, 0x0000}, /* SOUP */
-    {0x0000, 0x0078, 0x01fe, 0x03fe, 0x07fe, 0x07fe, 0x07fc, 0x03f8, 0x0770, 0x0e00, 0x1c00, 0x7800, 0xf800, 0x6000, 0x0000, 0x0000}, /* MEAT */
-    {0x0000, 0x0000, 0x0000, 0x07e0, 0x1ff1, 0x3ffb, 0x6ffd, 0xfffe, 0xfffe, 0x7ffd, 0x3ffb, 0x1ff1, 0x07e0, 0x0000, 0x0000, 0x0000}, /* FISH */
-    {0xffff, 0xffff, 0x4002, 0x5832, 0x3874, 0x2824, 0x1008, 0x1188, 0x0b90, 0x0910, 0x0420, 0x0420, 0x0240, 0x0240, 0x0180, 0x0000}, /* PIZZA */
-    {0x0100, 0x0380, 0x0100, 0x0100, 0x0100, 0x1ff8, 0x2004, 0x3ffc, 0x2aaa, 0x3ffc, 0x2004, 0x7ffe, 0x5555, 0x7ffe, 0xffff, 0x0000}, /* CAKE */
-    {0x0000, 0x0000, 0x0ff0, 0x3ffc, 0x6666, 0x7332, 0xffff, 0xffff, 0x7ffe, 0x7ffe, 0x7ffe, 0x7ffe, 0x7ffe, 0x3ffc, 0x0000, 0x0000}, /* BREAD */
-    {0x0012, 0x0024, 0x00fc, 0x01f0, 0x03f6, 0x07e0, 0x0be0, 0x0fc0, 0x1e80, 0x1f80, 0x3700, 0x3e00, 0x7800, 0x6000, 0x8000, 0x0000}, /* VEG */
-    {0x0440, 0x0880, 0x0440, 0x0880, 0x0000, 0x7ff0, 0x7ff6, 0x7ff1, 0x7ff1, 0x7ff2, 0x3fec, 0x1fc0, 0x0000, 0xffff, 0x7ffe, 0x0000}, /* TEA */
-};
+/* The dishes; their icons are A..L in fala_font.h (tools/fala/icons.json). */
 static const char kt_icon_names[KT_ICONS][7] = {"EGGS", "PASTA", "RICE", "POTATO", "SOUP", "MEAT", "FISH", "PIZZA", "CAKE", "BREAD", "VEG", "TEA"};
 
 static const struct { uint8_t program; char name[11]; uint8_t speed, pmd, amd; } kt_sounds[KT_SOUNDS] = {
@@ -106,6 +91,7 @@ static int kt_ring = -1;
 static unsigned kt_chime_n, kt_bell_note = 255;
 static uint32_t kt_chime_at;
 static char kt_msg[32];
+static uint32_t kt_pick_until; /* the large dish picture while PRESETS turns */
 
 static void dp_init(void)
 {
@@ -131,7 +117,8 @@ static void kt_time(char out[12], unsigned s)
     unsigned h = s / 3600U, m = s / 60U % 60U, sec = s % 60U, n = 0;
     if (h) { out[n++] = (char)('0' + h); out[n++] = ':'; }
     else m = s / 60U;
-    out[n++] = (char)('0' + m / 10U); out[n++] = (char)('0' + m % 10U); out[n++] = ':';
+    if (h || m > 9U) out[n++] = (char)('0' + m / 10U);
+    out[n++] = (char)('0' + m % 10U); out[n++] = ':';
     out[n++] = (char)('0' + sec / 10U); out[n++] = (char)('0' + sec % 10U); out[n] = 0;
 }
 /* Knob step grows with the time: 5 s, 15 s, 30 s, 1 min, 5 min. */
@@ -264,7 +251,7 @@ static void kt_setup(void)
     groove_effects_edit(0, -127); groove_effects_edit(0, 108);
     groove_effects_edit(2, -127); groove_effects_edit(2, 64);
     groove_effects_edit(3, -127); groove_effects_edit(3, 112);
-    for (unsigned i = 0; i < 12; ++i) groove_project_rename(i, "TIMER TOM   "[i]);
+    for (unsigned i = 0; i < 12; ++i) groove_project_rename(i, "BURNT TOAST "[i]);
     track = 0; octave = 0;
 }
 static void kt_note(unsigned t, unsigned note, unsigned velocity)
@@ -387,7 +374,7 @@ static void kt_tap(uint32_t now)
 {
     unsigned i = kt_sel;
     switch (kt[i].state) {
-    case KT_OFF: kt_say("TURN K", i, " TO SET A TIME", now); break;
+    case KT_OFF: kt_say("TURN K", i, " TO SET", now); break;
     case KT_SET: case KT_PAUSE: kt_start(i, now); kt_say("TIMER ", i, " RUNS", now); break;
     case KT_RUN: kt_pause(i, now); kt_say("TIMER ", i, " PAUSED", now); break;
     default: kt_stop(i); kt_say("ALARM ", i, " OFF", now); break;
@@ -431,6 +418,7 @@ static void kt_controls(const struct fm1_controls *c, uint32_t pressed, uint32_t
     if (c->encoders[6]) {
         kt[kt_sel].icon = (uint8_t)(((int)kt[kt_sel].icon + c->encoders[6] % KT_ICONS + KT_ICONS) % KT_ICONS);
         kt_say("TIMER ", kt_sel, " ICON", now);
+        kt_pick_until = now + 1200U; notice_until = kt_pick_until;
     }
     if (c->encoders[0]) {
         unsigned next = (unsigned)clamp((int)kt_sound + c->encoders[0], 0, KT_SOUNDS - 1);
@@ -439,7 +427,7 @@ static void kt_controls(const struct fm1_controls *c, uint32_t pressed, uint32_t
     }
     if (c->encoders[1]) {
         kt_tick_level = (unsigned)clamp((int)kt_tick_level + c->encoders[1], 0, KT_MODES - 1);
-        static const char *const levels[KT_MODES] = {"SILENT", "TICK SOFT", "TICK CLEAR", "RHYTHM: ONE DRUM PER TIMER"};
+        static const char *const levels[KT_MODES] = {"SILENT", "TICK SOFT", "TICK CLEAR", "DRUM PER TIMER"};
         kt_say(levels[kt_tick_level], 9, 0, now);
     }
     int oct = !!(pressed & BUTTON(OCT_UP)) - !!(pressed & BUTTON(OCT_DOWN));
@@ -553,7 +541,7 @@ static void kt_leds(void)
     button_led_cache = (uint16_t)bits;
 }
 
-/* ---- Drawing (240 x 240) -------------------------------------------------- */
+/* ---- Drawing (240 x 240, Fala: four values) -------------------------------- */
 static int kt_dirty(unsigned y, unsigned h, unsigned slot, uint32_t sig)
 {
     if (paint_rendering && (y >= paint_top + PAINT_ROWS || y + h <= paint_top)) return 0;
@@ -561,133 +549,70 @@ static int kt_dirty(unsigned y, unsigned h, unsigned slot, uint32_t sig)
     cache->hlv[slot] = sig;
     return 1;
 }
-static void kt_icon(unsigned x, unsigned y, unsigned icon, uint16_t ink)
+/* One timer: dish, knob number, time. The liquid is the time left. */
+static void kt_tile(unsigned i, uint32_t now, unsigned over)
 {
-    for (unsigned r = 0; r < 16; ++r) {
-        unsigned bits = kt_icons[icon % KT_ICONS][r];
-        for (unsigned c = 0; c < 16;) {
-            if (!(bits & (0x8000U >> c))) { ++c; continue; }
-            unsigned start = c;
-            while (c < 16 && (bits & (0x8000U >> c))) ++c;
-            paint_fill(x + start * 2U, y + r * 2U, (c - start) * 2U, 2, ink);
-        }
-    }
-}
-/* Header hourglass of the focus timer: 8 rows of sand in each bulb. */
-static void kt_glass(unsigned x, unsigned y, unsigned top, unsigned low, unsigned grain)
-{
-    static const uint8_t half[20] = {7, 7, 6, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 7};
-    unsigned cx = x + 9;
-    paint_fill(x, y, 18, 2, TEXT);
-    paint_fill(x, y + 22, 18, 2, TEXT);
-    for (unsigned r = 0; r < 20; ++r) {
-        unsigned w = half[r], ry = y + 2 + r;
-        paint_fill(cx - w - 1, ry, 1, 1, TEXT);
-        paint_fill(cx + w, ry, 1, 1, TEXT);
-        unsigned sand = r < 8 ? r >= 8 - top : r >= 12 ? r >= 20 - low : grain;
-        paint_fill(cx - w, ry, w * 2, 1, sand ? TEXT : BACK);
-    }
-}
-static void kt_header(uint32_t now)
-{
-    int f = kt_focus(now);
-    unsigned top = 0, low = 0, grain = 0;
-    if (f >= 0) {
-        uint32_t left = kt_left((unsigned)f, now), total = kt[f].set_ms > left ? kt[f].set_ms : left;
-        top = total ? (unsigned)((left * 8U + total - 1U) / total) : 0U;
-        low = total ? (unsigned)(((total - left) * 8U + total / 2U) / total) : 8U;
-        grain = now - kt_tick_at < 300U;
-    }
-    unsigned hold = kt_play_down && !kt_play_long ? (unsigned)clamp((int)(now - kt_play_ms), 0, 600) * 240U / 600U : 0U;
-    uint32_t sig = top | (low << 4) | (grain << 8) | (kt_sound << 9) | (kt_tick_level << 11) |
-                   ((uint32_t)(octave + 2) << 13) | (hold << 16) | ((uint32_t)(f >= 0) << 25) | ((uint32_t)(kt_loop & 31U) << 26);
-    if (!kt_dirty(0, 31, KT_C_HEAD, sig)) return;
-    paint_fill(0, 0, 240, 29, BACK);
-    text(6, 8, "TIMER TOM", 2, TEXT, BACK);
-    text(124, 5, kt_sounds[kt_sound].name, 1, TEXT, BACK);
-    static const char *const modes[KT_MODES] = {"SILENT", "TICK 1", "TICK 2", "RHYTHM"};
-    char info[16];
-    strcpy(info, modes[kt_tick_level]);
-    unsigned n = (unsigned)strlen(info);
-    if (kt_loop < 27) {
-        info[n++] = ' '; info[n++] = 'L';
-        info[n++] = (char)('0' + (kt_loop + 1) / 10); info[n++] = (char)('0' + (kt_loop + 1) % 10);
-    }
-    if (octave) { info[n++] = ' '; info[n++] = octave < 0 ? '-' : '+'; info[n++] = (char)('0' + (octave < 0 ? -octave : octave)); }
-    info[n] = 0;
-    text(124, 16, info, 1, DIM, BACK);
-    if (f >= 0) kt_glass(218, 3, top, low, grain);
-    else kt_glass(218, 3, 0, 0, 0);
-    /* Hold PLAY: the bar fills while all timers are about to start. */
-    paint_fill(0, 29, 240, 2, BACK);
-    paint_fill(0, 29, 240, 1, PANEL);
-    if (hold) paint_fill(0, 29, hold, 2, TEXT);
-}
-static void kt_row(unsigned i, uint32_t now)
-{
-    unsigned y = 32 + i * 41;
-    uint32_t left = kt_left(i, now);
+    static const fa_look selected = {FA_LIME, FA_ORANGE, FA_CREAM, 16, 7, 5, 6},
+                         plain = {FA_CORAL, FA_YELLOW, FA_CREAM, 16, 7, 5, 6};
+    int x = 4 + (int)(i & 1U) * 118, y = 4 + (int)(i >> 1) * 118;
+    uint32_t left = kt_left(i, now), total = kt[i].set_ms > left ? kt[i].set_ms : left;
     unsigned secs = kt_seconds(left), state = kt[i].state, sel = i == kt_sel;
     unsigned blink = state == KT_DONE && ((now / 400U) & 1U);
-    uint32_t total = kt[i].set_ms > left ? kt[i].set_ms : left;
-    unsigned bar = total ? (unsigned)(left * 128U / total) : 0U;
-    uint32_t meta = state | (kt[i].icon << 3) | (sel << 7) | (blink << 8) | (bar << 9);
-    uint32_t sig = signature(meta, &kt[i].set_ms, sizeof kt[i].set_ms);
-    sig = signature(sig, &secs, sizeof secs);
-    if (!kt_dirty(y, 40, KT_C_ROW + i, sig)) return;
-    unsigned inverse = sel ^ blink;
-    uint16_t ink = inverse ? BACK : TEXT, ground = inverse ? TEXT : BACK;
-    paint_fill(0, y, 240, 40, ground);
-    kt_icon(4, y + 4, kt[i].icon, ink);
-    char value[12];
-    if (state == KT_OFF) strcpy(value, "--:--");
-    else kt_time(value, secs);
-    text(42, y + 5, value, 3, ink, ground);
-    static const char *const states[5] = {"OFF", "SET", "RUN", "PAUSE", "READY!"};
-    char line[12] = {'K', (char)('1' + i), ' ', 0};
-    strcat(line, states[state]);
-    text(174, y + 3, line, 1, ink, ground);
-    text(174, y + 14, kt_icon_names[kt[i].icon % KT_ICONS], 1, ink, ground);
-    if (kt[i].set_ms && state != KT_SET) {
-        value[0] = '/';
-        kt_time(value + 1, kt_seconds(kt[i].set_ms));
-        text(174, y + 25, value, 1, inverse ? PANEL : DIM, ground);
+    unsigned level = total ? 98U - (unsigned)(left / (total / 98U + 1U)) : 98U;
+    uint32_t sig = signature(state | ((uint32_t)kt[i].icon << 3) | (sel << 7) | (blink << 8) | (level << 9) | (over << 16), &secs, sizeof secs);
+    if (!kt_dirty((unsigned)y, 114, KT_C_ROW + i, sig)) return;
+    char value[12] = "Off";
+    if (state == KT_DONE) strcpy(value, "Done");
+    else if (state != KT_OFF) kt_time(value, secs);
+    int size = strlen(value) > 5 ? 28 : secs >= 600U && state != KT_DONE ? 36 : 40;
+    unsigned off = state == KT_OFF && !sel;
+    uint16_t ink = off ? FA_SLATE : FA_INK;
+    paint_fill((unsigned)x, (unsigned)y, 114, 114, BACK);
+    if (state == KT_OFF) fa_box(x, y, 114, 114, 16, sel ? FA_CREAM : FA_GREY);
+    else if (state == KT_DONE) fa_box(x, y, 114, 114, 16, blink ? FA_LIME : FA_CORAL);
+    else {
+        fa_rect cut[3] = {{x + 5, y + 5, 46, 44}, {x + 4, y + 102 - size, fa_width(&fa_name, size, value) + 9, size + 4}, {x + 78, y + 40, 30, 30}};
+        fa_tank(x, y, 114, 114, y + 14 + (int)level, sel ? &selected : &plain, cut, 3);
+        if (state != KT_SET) fa_icon(state == KT_RUN ? 'p' : '=', x + 84, y + 45, 20, ink);
     }
-    /* Sand left: a bar that empties while the timer runs. */
-    paint_fill(42, y + 35, 128, 1, inverse ? DIM : PANEL);
-    if (state != KT_OFF && bar) paint_fill(42, y + 33, bar, 3, ink);
-}
-static void kt_line(unsigned n, const char *s, unsigned inverse)
-{
-    unsigned y = 201 + n * 13;
-    uint32_t sig = signature(inverse | (n << 1), s, (unsigned)strlen(s));
-    if (!kt_dirty(y - 2, 12, KT_C_LINE + n, sig)) return;
-    paint_fill(0, y - 2, 240, 12, inverse ? TEXT : BACK);
-    text(4, y, s, 1, inverse ? BACK : n ? DIM : TEXT, inverse ? TEXT : BACK);
+    fa_icon((char)('A' + kt[i].icon % KT_ICONS), x + 8, y + 7, 40, ink);
+    char n[2] = {(char)('1' + i), 0};
+    fa_box(x + 80, y + 6, 28, 28, 14, sel && state == KT_OFF ? FA_LIME : ink);
+    fa_text(&fa_label, 18, x + 94, y + 26, n, sel && state == KT_OFF ? FA_INK : sel ? FA_LIME : off ? FA_GREY : FA_CREAM, 1);
+    fa_text(&fa_name, size, x + 8, y + 103, value, ink, 0);
 }
 static void dp_draw(const struct groove_view v[8])
 {
     (void)v;
     uint32_t now = frame_time;
-    kt_header(now);
-    for (unsigned i = 0; i < KT_TIMERS; ++i) kt_row(i, now);
-    if (!(paint_rendering && paint_top + PAINT_ROWS <= 196)) {
-        if (kt_dirty(196, 2, KT_C_COUNT, 0x5a5a5a5aU)) { paint_fill(0, 196, 240, 1, PANEL); paint_fill(0, 197, 240, 1, BACK); }
+    unsigned hold = kt_play_down && !kt_play_long && now - kt_play_ms > 150U ? (unsigned)clamp((int)(now - kt_play_ms), 0, 600) * 224U / 600U : 0U;
+    unsigned pick = notice && (int32_t)(kt_pick_until - now) > 0, over = pick ? 2U : notice || hold ? 1U : 0U;
+    if (paint_rendering) paint_fill(0, 0, 240, 240, BACK);
+    for (unsigned i = 0; i < KT_TIMERS; ++i) kt_tile(i, now, over);
+    if (!over) { (void)kt_dirty(0, 240, KT_C_LINE, 0); return; }
+    unsigned icon = kt[kt_sel].icon;
+    uint32_t sig = signature(over | (hold << 2) | (icon << 12), notice ? notice : "", notice ? (unsigned)strlen(notice) : 0U);
+    if (pick) {
+        /* PRESETS: the dish, large. */
+        if (!kt_dirty(32, 176, KT_C_LINE, sig)) return;
+        fa_box(32, 32, 176, 176, 26, BACK);
+        fa_box(36, 36, 168, 168, 22, FA_YELLOW);
+        fa_icon((char)('A' + icon), 66, 46, 108, FA_INK);
+        char name[8];
+        fa_nice(name, kt_icon_names[icon], sizeof name);
+        fa_text(&fa_name, 34, 120, 190, name, FA_INK, 1);
+        return;
     }
-    kt_line(0, "K1-K4 TIME  PRESET ICON  SELECT SOUND", 0);
-    char hint[40];
-    unsigned i = kt_sel;
-    switch (kt[i].state) {
-    case KT_OFF: strcpy(hint, "TURN K"); hint[6] = (char)('1' + i); strcpy(hint + 7, " TO SET A TIME"); break;
-    case KT_RUN: strcpy(hint, "PLAY = PAUSE   HOLD PLAY = ALL"); break;
-    case KT_DONE: strcpy(hint, "PLAY OR K"); hint[9] = (char)('1' + i); strcpy(hint + 10, " = ALARM OFF"); break;
-    default: strcpy(hint, "PLAY = START   HOLD PLAY = ALL"); break;
-    }
-    kt_line(1, hint, 0);
-    kt_line(2, notice ? notice : "REC RESET  KEY = LOOP  HOME = LOOP OFF", notice != 0);
+    if (!kt_dirty(0, 52, KT_C_LINE, sig)) return;
+    paint_fill(0, 0, 240, 52, BACK);
+    fa_box(4, 4, 232, 44, 14, FA_YELLOW);
+    if (hold) { fa_box(8, 8, 224, 36, 10, FA_CREAM); fa_box(8, 8, fa_max((int)hold, 20), 36, 10, FA_LIME); }
+    char line[32];
+    fa_nice(line, hold ? "HOLD FOR ALL" : notice, sizeof line);
+    fa_text(&fa_label, 20, 120, 33, line, FA_INK, 1);
 }
 
-/* ---- Drum Peter hooks that screen.c still calls ---------------------------- */
+/* ---- Heavy Hands hooks that screen.c still calls ---------------------------- */
 static unsigned dp_phase(const struct groove_view *v) { (void)v; return 0; }
 static const char *dp_song_name(unsigned song) { (void)song; return 0; }
 static int dp_song_load(unsigned song) { (void)song; return GROOVE_PROJECT_EMPTY; }

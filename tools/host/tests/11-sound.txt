@@ -1,4 +1,4 @@
-# Timer Tom sound: silence, rhythm layers as timers start, a key loop, the alarm, the tick.
+# Burnt Toast sound: silence, rhythm layers as timers start, a key loop, the alarm, the tick.
 boot
 wait 500
 tracks

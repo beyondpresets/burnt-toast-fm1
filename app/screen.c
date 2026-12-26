@@ -4,15 +4,15 @@
 #include "version.h"
 #include "fm1_engine_control.h"
 #include <string.h>
+/* FALA 240 colours; pages without their own Fala layout use them too. */
 enum {
-    /* Drum Peter: two-tone monochrome LCD. Light green-grey ground, dark pixels. */
-    BACK = 0xc79b,   /* LCD ground  #c7f0d8 */
-    PANEL = 0xaeb7,  /* off cells   #aed4ba */
-    TEXT = 0x4287,   /* pixels      #43523d */
-    ACCENT = 0x4287,
-    DIM = 0x8531,    /* half tone   #87a68e */
-    GREEN = 0x4287,
-    AMBER = 0x4287
+    BACK = 0x3165,   /* ink    #2f2d28 */
+    PANEL = 0x5aca,  /* slate  #5e5b52 */
+    TEXT = 0xffdd,   /* cream  #fffcf0 */
+    ACCENT = 0xefcb, /* lime   #eefc57 */
+    DIM = 0xd6b8,    /* grey   #d9d5c6 */
+    GREEN = 0xefcb,
+    AMBER = 0xfeab   /* yellow #fcd757 */
 };
 /* Five columns per glyph, bit 0 at the top. Digits followed by uppercase. */
 static const uint8_t font[36][5] = {
@@ -125,14 +125,18 @@ static void text(unsigned x, unsigned y, const char *s, unsigned scale, uint16_t
         }
     }
 }
+#define FA_MARKING (!paint_rendering)
+#define FA_MARK paint_mark
+#include "fala/fala.h"
 /* Eight tracks stay visible on HOME. SEQ maps the sixteen white keys to one
  * quarter of the 64-step pattern. All drawing and edits run on app_control. */
 enum { OVERVIEW, STEPS, FM_EDIT, FM_ENV, FM_LFO, TONE_EDIT, MIX, BLE, PROJECT, NAME, EFFECTS, SOURCE, ACTIONS, STEP_EDIT, RHYTHM, FM_QUICK, PRESET_BROWSER, ARP_EDIT, STARTUP, DRUM, FILES };
 enum { OCT_DOWN, OCT_UP, FX, SCL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PLAY, REC };
 #define BUTTON(b) (1U << (b))
-/* Timer Tom KITCHEN page (kitchen.inc); its page id is still DRUM. */
+/* Burnt Toast KITCHEN page (kitchen.inc); its page id is still DRUM. */
+#define KITCHEN_ONLY 1
 struct groove_view;
-#define DP_DX7(t) 0 /* Drum Peter has no synth editors: DX7, 303, PSG and pluck pages are compiled out. */
+#define DP_DX7(t) 0 /* Heavy Hands has no synth editors: DX7, 303, PSG and pluck pages are compiled out. */
 static void dp_init(void);
 static void dp_draw(const struct groove_view v[8]);
 static unsigned dp_phase(const struct groove_view *v);
@@ -141,10 +145,9 @@ static int dp_song_load(unsigned song);
 static void dp_menu_draw(void);
 static unsigned dp_item, dp_confirm, dp_delete; /* project menu entry, YES / NO asked, delete asked */
 static void dp_delete_draw(void);
-static void kt_leds(void); /* Timer Tom KITCHEN page lights (kitchen.inc) */
-static void kt_glass(unsigned x, unsigned y, unsigned top, unsigned low, unsigned grain);
+static void kt_leds(void); /* Burnt Toast KITCHEN page lights (kitchen.inc) */
 static unsigned preset_lock; /* bank fixed when the browser comes from the project menu */
-static const uint16_t colors[8] = {0x4287, 0x4287, 0x4287, 0x4287, 0x4287, 0x4287, 0x4287, 0x4287}; /* Drum Peter: one ink */
+static const uint16_t colors[8] = {FA_CORAL, FA_YELLOW, FA_ORANGE, FA_CREAM, FA_CORAL, FA_YELLOW, FA_ORANGE, FA_CREAM};
 static const uint8_t white_keys[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
 /* FM1 EDIT key IDs 15,17,19,22,24,27,29,31,34,36 minus 14. */
 static const uint8_t edit_keys[10] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22};
@@ -235,7 +238,7 @@ static void project_refresh(void)
     } else project_stored_result = groove_project_info(project_slot, project_stored);
     project_drawn_revision = groove_project_revision();
 }
-/* Drum Peter: the browser lists eight names at a time; read them once per refresh. */
+/* Heavy Hands: the browser lists eight names at a time; read them once per refresh. */
 static char preset_names[16][13];
 static void preset_refresh(void)
 {
@@ -265,7 +268,7 @@ struct draw_cache {
     uint32_t header_cache, title_cache, middle_cache, hint_cache, hold_cache, seq_cache;
     uint32_t foot_cache[4], row_cache[8], middle_shape, cell_cache[8][16], tile_cache[16];
     unsigned meter_cache[8];
-    uint32_t hlv[16]; /* Timer Tom KITCHEN page, see kitchen.inc */
+    uint32_t hlv[16]; /* Burnt Toast KITCHEN page, see kitchen.inc */
     uint8_t dp_state[12]; /* DRUM rows: playhead step and hit flash; [11] beat square */
 };
 static struct draw_cache saved_cache, band_cache, *cache = &saved_cache;
@@ -1046,7 +1049,7 @@ static __attribute__((noinline)) void effects_draw(void)
         knob(i, label, display, colors[i]);
     }
 }
-/* Drum Peter blink codes. Every panel LED is on/off only, so each state has its
+/* Heavy Hands blink codes. Every panel LED is on/off only, so each state has its
  * own rhythm instead of a brightness:
  *   step on              steady
  *   playhead             runs over the steps: an empty step lights for the
@@ -1062,7 +1065,7 @@ static __attribute__((noinline)) void effects_draw(void)
  *   OCT - / +            steady when there is another page of steps that way */
 static void leds(const struct groove_view *v, unsigned visible)
 {
-    if (visible == DRUM) { kt_leds(); return; } /* Timer Tom: hourglass on the keys */
+    if (KITCHEN_ONLY || visible == DRUM) { kt_leds(); return; } /* Burnt Toast: hourglass on the keys */
     uint32_t bits = 0;
     unsigned first = step_first(v), phase = dp_phase(v);
     unsigned slow = (frame_time / 500U) & 1U, fast = (frame_time / 62U) & 1U, two = (frame_time / 250U) & 1U;
@@ -1237,7 +1240,7 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
     }
 }
 #ifndef FM1_HOST_TEST
-/* Drum Peter has no Bluetooth page, but the SDK build check requires the runtime
+/* Heavy Hands has no Bluetooth page, but the SDK build check requires the runtime
  * entry points to stay linked: keep them referenced. */
 static void (*const ble_keep[])(void) = {
     (void (*)(void))fm1_ble_set_role, (void (*)(void))fm1_ble_scan, (void (*)(void))fm1_ble_connect,
@@ -1247,40 +1250,18 @@ static void (*const *volatile ble_keep_ref)(void);
 #endif
 static __attribute__((noinline, cold, minsize)) void boot_draw(void)
 {
-    /* Timer Tom boot: a classic phone standby screen. Signal bars on the left and
-     * battery bars on the right fill up while the sand runs down. No logos. */
-    if (cache->title_cache != 0) {
-        cache->title_cache = 0;
-        /* Antenna glyph and battery cap. */
-        paint_fill(10, 14, 2, 14, TEXT);
-        paint_fill(6, 14, 10, 2, TEXT);
-        paint_fill(8, 16, 2, 2, TEXT);
-        paint_fill(12, 16, 2, 2, TEXT);
-        frame(222, 14, 12, 16, TEXT);
-        paint_fill(225, 11, 6, 3, TEXT);
-        text(60, 44, "TIMER", 4, TEXT, BACK);
-        text(84, 78, "TOM", 4, TEXT, BACK);
-        text(72, 114, "4 KITCHEN TIMERS", 1, DIM, BACK);
-        text(96, 198, "MENU", 2, TEXT, BACK);
-        text((240 - 6 * (sizeof "TIMER TOM " TT_VERSION " / FM1 OPEN " FM1_RELEASE_VERSION - 1)) / 2, 226,
-             "TIMER TOM " TT_VERSION " / FM1 OPEN " FM1_RELEASE_VERSION, 1, DIM, BACK);
-    }
-    if (cache->middle_cache == boot_phase) return;
-    cache->middle_cache = boot_phase;
-    /* Four signal bars (left) and four battery bars (right), bottom up. */
-    unsigned bars = boot_phase / 2U;
-    for (unsigned i = 0; i < 4; ++i) {
-        unsigned y = 150 - i * 26, w = 6 + i * 4;
-        uint16_t color = i < bars ? TEXT : PANEL;
-        paint_fill(6, y, w, 18, color);
-        paint_fill(234 - w, y, w, 18, color);
-    }
-    /* The sand runs from the upper bulb into the lower one. */
-    kt_glass(111, 134, 8U - boot_phase, boot_phase, boot_phase & 1U);
+    /* The Fala start screen: octopus, app name, community, version. */
+    if (cache->title_cache == 0) return;
+    cache->title_cache = 0;
+    paint_fill(0, 0, 240, 240, FA_LIME);
+    fa_icon('o', 53, 8, 134, FA_INK);
+    fa_text(&fa_name, 34, 120, 172, "Burnt Toast", FA_INK, 1);
+    fa_text(&fa_label, 20, 120, 200, "Beyond Presets", FA_INK, 1);
+    fa_text(&fa_label, 18, 120, 226, TT_VERSION, FA_INK, 1);
 }
 static void draw_page_body(const struct fm1_ble_status *ble)
 {
-    (void)ble; /* Drum Peter has no Bluetooth page */
+    (void)ble; /* Heavy Hands has no Bluetooth page */
     unsigned visible = boot_active ? STARTUP : glo_down && glo_used ? MIX : page;
     if (visible != cache->shown_page) {
         cache->shown_page = visible;
@@ -1300,7 +1281,7 @@ static void draw_page_body(const struct fm1_ble_status *ble)
     if (visible == FILES) { if (!paint_rendering) leds(&frame_views[track], visible); dp_menu_draw(); return; }
     const struct groove_view *views = frame_views, *v = &views[track];
     if (!paint_rendering) leds(v, visible);
-    if (visible == DRUM) {
+    if (KITCHEN_ONLY || visible == DRUM) {
         dp_draw(views);
         return;
     }
@@ -1501,7 +1482,7 @@ static void draw_page_body(const struct fm1_ble_status *ble)
 static void draw_page(const struct fm1_ble_status *ble)
 {
     draw_page_body(ble);
-    if (boot_active || (paint_rendering && paint_top >= 30)) return;
+    if (KITCHEN_ONLY || boot_active || page == DRUM || (paint_rendering && paint_top >= 30)) return;
     uint32_t since = 0;
     unsigned active = 1;
     if (glo_down && !glo_used) since = glo_ms;
@@ -1604,6 +1585,9 @@ static void paint_flush(void)
         paint_top = band * PAINT_ROWS;
         paint_x = left;
         paint_end = left + width;
+        fa_target.px = paint_pixels;
+        fa_target.x0 = (int)paint_x; fa_target.x1 = (int)paint_end;
+        fa_target.y0 = (int)paint_top; fa_target.y1 = (int)(paint_top + PAINT_ROWS);
         memset(cache, 0xff, sizeof *cache);
         draw_page(&frame_ble);
         /* Rasterize directly into the tightly packed DMA rectangle. */
@@ -1693,7 +1677,7 @@ void groove_screen_init(void)
 #ifndef FM1_HOST_TEST
     ble_keep_ref = ble_keep;
 #endif
-    page = music_page = DRUM; /* Drum Peter opens on the DRUM page. */
+    page = music_page = DRUM; /* Heavy Hands opens on the DRUM page. */
     subpage_return = project_return = DRUM; rec_before_press = OVERVIEW;
     rec_down = rec_used = 0;
     selected_note = 60;
@@ -1755,7 +1739,7 @@ void groove_screen_init(void)
 static void select_track(int delta)
 {
     unsigned before = track;
-    track = (unsigned)clamp((int)track + delta, 0, 3); /* Drum Peter: four drum tracks */
+    track = (unsigned)clamp((int)track + delta, 0, 3); /* Heavy Hands: four drum tracks */
     if (page == FM_QUICK && !DP_DX7(track)) page = TONE_EDIT;
     if (page == TONE_EDIT && !advanced_edit && DP_DX7(track)) page = FM_QUICK;
     if ((!DP_DX7(track) && page == FM_EDIT) ||
@@ -1845,8 +1829,9 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         groove_edit_record(0, track, cursor);
         return 1;
     }
-    /* Timer Tom: the KITCHEN page (page id DRUM) owns every knob and button. */
-    if (page == DRUM) {
+    /* Burnt Toast: the KITCHEN page (page id DRUM) owns every knob and button.
+     * It is the only page, so the compiler leaves the FM1 Open editors out. */
+    if (KITCHEN_ONLY || page == DRUM) {
         kt_controls(controls, pressed, now);
         play_handled = 1;
         goto controls_done;
@@ -1855,7 +1840,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
      * its editor is open. Leave editors that cannot apply to the new source. */
     if (page == NAME && !DP_DX7(track))
         page = DRUM;
-    /* Drum Peter: EDIT on a saved project in the load list asks to delete it. */
+    /* Heavy Hands: EDIT on a saved project in the load list asks to delete it. */
     if (dp_browser_gesture(controls, pressed, key_down & ~blocked_keys)) goto controls_done;
     if ((controls->buttons & (BUTTON(HOME) | BUTTON(SAVE))) == (BUTTON(HOME) | BUTTON(SAVE)) &&
         (pressed & (BUTTON(HOME) | BUTTON(SAVE)))) {
@@ -1919,9 +1904,9 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             else if (0 && ble_forget == 1) ble_forget = 0;
             else if (page == DRUM) {
                 preset_lock = 0; preset_refresh(); project_result = 0; page = PRESET_BROWSER;
-            } else page = DRUM; /* Drum Peter: DRUM replaces the old overview */
+            } else page = DRUM; /* Heavy Hands: DRUM replaces the old overview */
         } else if (pressed & BUTTON(SEQ)) {
-            /* SEQ alternates DRUM (Drum Peter) and the step editor. */
+            /* SEQ alternates DRUM (Heavy Hands) and the step editor. */
             if (page == DRUM) { page = STEPS; seq_page = 0; step_follow = 1; cache->shown_page = ~0U; }
             else page = DRUM;
         } else if (pressed & BUTTON(FX)) {
@@ -1979,7 +1964,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         dp_menu_controls(controls, pressed, key_down & ~blocked_keys, now);
         goto controls_done;
     }
-    /* Drum Peter: SAVE opens the project menu (save, load, new). */
+    /* Heavy Hands: SAVE opens the project menu (save, load, new). */
     if ((pressed & BUTTON(SAVE)) && page != PROJECT && page != ACTIONS) {
         glo_down = 0; dp_menu_open();
         goto controls_done;
@@ -2469,7 +2454,7 @@ controls_done:
         memset(key_note, 0xff, sizeof key_note); project_keys = 0;
     }
     uint32_t keys = controls->keys & ~blocked_keys;
-    /* Drum Peter: white keys are steps on the DRUM page; black keys pick drums. */
+    /* Heavy Hands: white keys are steps on the DRUM page; black keys pick drums. */
     if (page == DRUM && !writing && !glo_down && !mode)
         keys = dp_keys(keys, key_down, controls->keys);
     /* EDIT's labelled black keys select OP1..6 / Pitch / Global / Mono / Poly;
@@ -2649,7 +2634,7 @@ unsigned groove_screen_preset_position(void)
 /* Web shortcuts enter the same editor and use the same parameter handlers. */
 int groove_screen_open(unsigned target)
 {
-    if (target == OVERVIEW) target = DRUM; /* Drum Peter: the start page is DRUM. */
+    if (target == OVERVIEW) target = DRUM; /* Heavy Hands: the start page is DRUM. */
     else if (target > ARP_EDIT || target == PROJECT) return -1;
     boot_active = 0;
     unsigned quick = target == FM_QUICK;
